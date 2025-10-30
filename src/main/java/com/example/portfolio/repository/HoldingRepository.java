@@ -18,4 +18,7 @@ public interface HoldingRepository extends JpaRepository<Holding, Long> {
     
     @Query("SELECT h.asset.assetType, SUM(h.currentValue) FROM Holding h WHERE h.portfolio.id = :portfolioId GROUP BY h.asset.assetType")
     List<Object[]> getAssetAllocation(@Param("portfolioId") Long portfolioId);
+    
+    @Query("SELECT COUNT(h) FROM Holding h WHERE h.portfolio.id = :portfolioId")
+    Long countByPortfolioId(@Param("portfolioId") Long portfolioId);
 }

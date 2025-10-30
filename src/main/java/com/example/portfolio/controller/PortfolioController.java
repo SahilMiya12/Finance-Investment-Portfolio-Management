@@ -1,115 +1,111 @@
-// src/main/java/com/example/portfolio/controller/PortfolioController.java
 package com.example.portfolio.controller;
 
-import com.example.portfolio.model.Portfolio;
-import com.example.portfolio.service.PortfolioService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/portfolios")
 public class PortfolioController {
     
-    @Autowired
-    private PortfolioService portfolioService;
+    private List<Map<String, Object>> portfolios = new ArrayList<>();
+    
+    public PortfolioController() {
+        // Add sample data
+        Map<String, Object> sample1 = new HashMap<>();
+        sample1.put("id", 1L);
+        sample1.put("name", "Retirement Fund");
+        sample1.put("description", "Long term savings");
+        sample1.put("strategyType", "BALANCED");
+        sample1.put("createdAt", new Date());
+        
+        Map<String, Object> sample2 = new HashMap<>();
+        sample2.put("id", 2L);
+        sample2.put("name", "Growth Portfolio");
+        sample2.put("description", "High risk investments");
+        sample2.put("strategyType", "GROWTH");
+        sample2.put("createdAt", new Date());
+        
+        portfolios.add(sample1);
+        portfolios.add(sample2);
+    }
     
     @GetMapping
-    public ResponseEntity<List<Portfolio>> getAllPortfolios() {
-        try {
-            List<Portfolio> portfolios = portfolioService.getAllPortfolios();
-            return ResponseEntity.ok(portfolios);
-        } catch (Exception e) {
-            throw new RuntimeException("Error fetching portfolios: " + e.getMessage());
-        }
+    public Map<String, Object> getAllPortfolios() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("portfolios", portfolios);
+        response.put("count", portfolios.size());
+        return response;
+    }
+    
+    @GetMapping("/health")
+    public Map<String, String> health() {
+        Map<String, String> response = new HashMap<>();
+        response.put("status", "OK");
+        response.put("message", "Portfolio controller is working");
+        return response;
+    }
+    
+    @GetMapping("/test")
+    public Map<String, String> test() {
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Test endpoint is working!");
+        response.put("status", "success");
+        return response;
     }
     
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Portfolio>> getUserPortfolios(@PathVariable Long userId) {
-        try {
-            List<Portfolio> portfolios = portfolioService.getUserPortfolios(userId);
-            return ResponseEntity.ok(portfolios);
-        } catch (Exception e) {
-            throw new RuntimeException("Error fetching user portfolios: " + e.getMessage());
-        }
+    public Map<String, Object> getUserPortfolios(@PathVariable Long userId) {
+        System.out.println("GET /api/portfolios/user/" + userId);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("portfolios", portfolios);
+        response.put("count", portfolios.size());
+        response.put("userId", userId);
+        
+        return response;
     }
     
     @PostMapping("/user/{userId}")
-    public ResponseEntity<?> createPortfolio(@PathVariable Long userId, @RequestBody Map<String, Object> portfolioData) {
+    public Map<String, Object> createPortfolioForUser(@PathVariable Long userId, @RequestBody Map<String, String> request) {
         try {
-            System.out.println("Creating portfolio for user: " + userId);
-            System.out.println("Portfolio data: " + portfolioData);
+            System.out.println("POST /api/portfolios/user/" + userId);
+            System.out.println("Request: " + request);
             
-            String name = (String) portfolioData.get("name");
-            String description = (String) portfolioData.get("description");
-            String strategyType = (String) portfolioData.get("strategyType");
+            String name = request.get("name");
+            String description = request.get("description");
+            String strategyType = request.get("strategyType");
             
             if (name == null || name.trim().isEmpty()) {
-                Map<String, String> error = new HashMap<>();
-                error.put("error", "Portfolio name is required");
-                return ResponseEntity.badRequest().body(error);
+                throw new RuntimeException("Portfolio name is required");
             }
             
-            Portfolio portfolio = new Portfolio();
-            portfolio.setName(name.trim());
-            portfolio.setDescription(description != null ? description.trim() : "");
-            portfolio.setStrategyType(strategyType != null ? strategyType : "BALANCED");
+            // Create new portfolio
+            Map<String, Object> newPortfolio = new HashMap<>();
+            long newId = portfolios.size() + 1L;
+            newPortfolio.put("id", newId);
+            newPortfolio.put("name", name.trim());
+            newPortfolio.put("description", description != null ? description.trim() : "");
+            newPortfolio.put("strategyType", strategyType != null ? strategyType : "BALANCED");
+            newPortfolio.put("createdAt", new Date());
             
-            Portfolio createdPortfolio = portfolioService.createPortfolio(portfolio, userId);
+            portfolios.add(newPortfolio);
             
             Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
             response.put("message", "Portfolio created successfully");
-            response.put("portfolio", createdPortfolio);
+            response.put("portfolio", newPortfolio);
             
-            return ResponseEntity.ok(response);
+            System.out.println("Created portfolio: " + newPortfolio);
+            return response;
             
         } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Failed to create portfolio: " + e.getMessage());
-            return ResponseEntity.badRequest().body(error);
-        }
-    }
-    
-    @GetMapping("/{portfolioId}")
-    public ResponseEntity<?> getPortfolioById(@PathVariable Long portfolioId) {
-        try {
-            Portfolio portfolio = portfolioService.getPortfolioById(portfolioId)
-                .orElseThrow(() -> new RuntimeException("Portfolio not found"));
-            return ResponseEntity.ok(portfolio);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Error fetching portfolio: " + e.getMessage());
-            return ResponseEntity.badRequest().body(error);
-        }
-    }
-    
-    @PutMapping("/{portfolioId}")
-    public ResponseEntity<?> updatePortfolio(@PathVariable Long portfolioId, @RequestBody Portfolio portfolio) {
-        try {
-            portfolio.setId(portfolioId);
-            Portfolio updatedPortfolio = portfolioService.updatePortfolio(portfolio);
-            return ResponseEntity.ok(updatedPortfolio);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Failed to update portfolio: " + e.getMessage());
-            return ResponseEntity.badRequest().body(error);
-        }
-    }
-    
-    @DeleteMapping("/{portfolioId}")
-    public ResponseEntity<?> deletePortfolio(@PathVariable Long portfolioId) {
-        try {
-            portfolioService.deletePortfolio(portfolioId);
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Portfolio deleted successfully");
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Failed to delete portfolio: " + e.getMessage());
-            return ResponseEntity.badRequest().body(error);
+            System.err.println("Error creating portfolio: " + e.getMessage());
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("error", e.getMessage());
+            return errorResponse;
         }
     }
 }

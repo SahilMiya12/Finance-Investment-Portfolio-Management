@@ -26,14 +26,19 @@ public class WebController {
         return "dashboard";
     }
     
-    @GetMapping("/portfolio.html")
-    public String portfolio() {
-        return "portfolio";
+    @GetMapping("/profile.html")
+    public String profile() {
+        return "profile";
     }
     
     @GetMapping("/assets.html")
     public String assets() {
         return "assets";
+    }
+    
+    @GetMapping("/transactions.html")
+    public String transactions() {
+        return "transactions";
     }
     
     @GetMapping("/reports.html")

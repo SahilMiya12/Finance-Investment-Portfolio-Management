@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Portfolio Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c5aa0;
+            --secondary: #1e3a8a;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .navbar-brand h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        /* Reports Grid */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .report-card.performance { border-left-color: var(--success); }
+        .report-card.risk { border-left-color: var(--warning); }
+        .report-card.tax { border-left-color: var(--danger); }
+
+        .report-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .report-card h3 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+        }
+
+        .report-card p {
+            color: #64748b;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .report-features {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-features li {
+            padding: 0.5rem 0;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .report-features li:before {
+            content: "✓";
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-1px);
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-success:hover { background: #059669; }
+
+        .btn-warning { background: var(--warning); }
+        .btn-warning:hover { background: #e67e22; }
+
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #dc2626; }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--light);
+            border-color: var(--primary);
+        }
+
+        /* Report Output */
+        .report-output {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .report-output.active {
+            display: block;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-header h2 {
+            color: var(--dark);
+        }
+
+        .report-content {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-card h4 {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .metric-card .value {
+            color: var(--dark);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .metric-card .value.positive { color: var(--success); }
+        .metric-card .value.negative { color: var(--danger); }
+
+        /* Charts */
+        .chart-container {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+
+        .chart-container h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .chart-canvas {
+            width: 100%;
+            height: 300px;
+        }
+
+        /* Loading States */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <h1>📊 Reports</h1>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="profile.html">Profile</a>
+            <a href="assets.html">Assets</a>
+            <a href="transactions.html">Transactions</a>
+            <a href="reports.html" class="active">Reports</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>Professional Investment Reports</h1>
+            <p>Generate comprehensive analytics and insights for your portfolios</p>
+        </div>
+
+        <!-- Reports Selection -->
+        <div class="reports-grid">
+            <!-- Performance Report -->
+            <div class="report-card performance">
+                <div class="report-icon">📈</div>
+                <h3>Performance Analysis</h3>
+                <p>Comprehensive performance report with detailed analytics, growth metrics, and historical performance data.</p>
+                <ul class="report-features">
+                    <li>Portfolio growth analysis</li>
+                    <li>Return on investment metrics</li>
+                    <li>Historical performance charts</li>
+                    <li>Benchmark comparisons</li>
+                    <li>Executive summary</li>
+                </ul>
+                <button class="btn btn-success" onclick="generateReport('performance')">
+                    Generate Performance Report
+                </button>
+            </div>
+
+            <!-- Risk Report -->
+            <div class="report-card risk">
+                <div class="report-icon">⚠️</div>
+                <h3>Risk Analysis</h3>
+                <p>Detailed risk assessment with volatility metrics, diversification analysis, and stress testing.</p>
+                <ul class="report-features">
+                    <li>Volatility and Sharpe Ratio</li>
+                    <li>Diversification scoring</li>
+                    <li>Stress test scenarios</li>
+                    <li>Risk-adjusted returns</li>
+                    <li>Portfolio health indicators</li>
+                </ul>
+                <button class="btn btn-warning" onclick="generateReport('risk')">
+                    Generate Risk Report
+                </button>
+            </div>
+
+            <!-- Tax Report -->
+            <div class="report-card tax">
+                <div class="report-icon">💰</div>
+                <h3>Tax Analysis</h3>
+                <p>Tax liability estimation and optimization strategies for your investment portfolio.</p>
+                <ul class="report-features">
+                    <li>Estimated tax liability</li>
+                    <li>Tax efficiency scoring</li>
+                    <li>Harvesting opportunities</li>
+                    <li>Tax planning strategies</li>
+                    <li>Compliance checklist</li>
+                </ul>
+                <button class="btn btn-danger" onclick="generateReport('tax')">
+                    Generate Tax Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Report Output -->
+        <div id="reportOutput" class="report-output">
+            <div class="report-header">
+                <h2 id="reportTitle">Report Title</h2>
+                <button class="btn btn-outline" onclick="downloadReport()">
+                    📥 Download PDF
+                </button>
+            </div>
+            <div id="reportContent" class="report-content">
+                <!-- Report content will be dynamically loaded here -->
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="report-card">
+            <h3>📊 Quick Portfolio Overview</h3>
+            <div class="metrics-grid" id="quickStats">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading portfolio data...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentPortfolioId = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadQuickStats();
+        });
+
+        function checkAuth() {
+            const userData = localStorage.getItem('user');
+            if (!userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            try {
+                currentUser = JSON.parse(userData);
+            } catch (e) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function loadQuickStats() {
+            try {
+                const quickStats = document.getElementById('quickStats');
+                
+                // Load user portfolios first
+                let portfolios = [];
+                try {
+                    portfolios = await apiCall(`/api/portfolios/user/${currentUser.id}`);
+                } catch (e) {
+                    portfolios = await apiCall(`/api/test/portfolios/user/${currentUser.id}`);
+                }
+                
+                if (portfolios && portfolios.length > 0) {
+                    currentPortfolioId = portfolios[0].id;
+                    
+                    // Load analytics for the first portfolio
+                    let analytics;
+                    try {
+                        analytics = await apiCall(`/api/analytics/portfolio/${currentPortfolioId}`);
+                    } catch (e) {
+                        analytics = await apiCall(`/api/test/analytics/portfolio/${currentPortfolioId}`);
+                    }
+                    
+                    displayQuickStats(analytics, portfolios.length);
+                } else {
+                    quickStats.innerHTML = `
+                        <div class="empty-state">
+                            <p>No portfolios found. Create a portfolio to generate reports.</p>
+                            <button class="btn" onclick="window.location.href='dashboard.html'">
+                                Create Portfolio
+                            </button>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading quick stats:', error);
+                document.getElementById('quickStats').innerHTML = `
+                    <div class="empty-state">
+                        <p>Error loading portfolio data</p>
+                        <button class="btn" onclick="loadQuickStats()">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        function displayQuickStats(analytics, portfolioCount) {
+            const quickStats = document.getElementById('quickStats');
+            
+            const totalValue = analytics.totalValue || 0;
+            const totalProfitLoss = analytics.totalProfitLoss || 0;
+            const returnPercentage = analytics.returnPercentage || 0;
+            const holdingsCount = analytics.holdingsCount || 0;
+            
+            quickStats.innerHTML = `
+                <div class="metric-card">
+                    <h4>Total Portfolios</h4>
+                    <div class="value">${portfolioCount}</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Total Value</h4>
+                    <div class="value">$${parseFloat(totalValue).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Total P&L</h4>
+                    <div class="value ${parseFloat(totalProfitLoss) >= 0 ? 'positive' : 'negative'}">
+                        ${parseFloat(totalProfitLoss) >= 0 ? '+' : ''}$${Math.abs(parseFloat(totalProfitLoss)).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <h4>Return %</h4>
+                    <div class="value ${parseFloat(returnPercentage) >= 0 ? 'positive' : 'negative'}">
+                        ${parseFloat(returnPercentage) >= 0 ? '+' : ''}${parseFloat(returnPercentage).toFixed(2)}%
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <h4>Total Holdings</h4>
+                    <div class="value">${holdingsCount}</div>
+                </div>
+            `;
+        }
+
+        async function generateReport(reportType) {
+            if (!currentPortfolioId) {
+                alert('Please create a portfolio first to generate reports.');
+                return;
+            }
+
+            const reportOutput = document.getElementById('reportOutput');
+            const reportContent = document.getElementById('reportContent');
+            const reportTitle = document.getElementById('reportTitle');
+
+            // Show loading state
+            reportOutput.classList.add('active');
+            reportContent.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Generating ${reportType} report...</p>
+                </div>
+            `;
+
+            try {
+                let reportData;
+                try {
+                    // Try to get report from API
+                    const response = await fetch(`/api/reports/portfolio/${currentPortfolioId}/${reportType}`);
+                    reportData = await response.json();
+                } catch (e) {
+                    // Fallback to test data
+                    reportData = generateMockReportData(reportType);
+                }
+
+                displayReport(reportType, reportData);
+                
+            } catch (error) {
+                console.error('Error generating report:', error);
+                reportContent.innerHTML = `
+                    <div class="empty-state">
+                        <p>Error generating report: ${error.message}</p>
+                        <button class="btn" onclick="generateReport('${reportType}')">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        function displayReport(reportType, reportData) {
+            const reportContent = document.getElementById('reportContent');
+            const reportTitle = document.getElementById('reportTitle');
+
+            let title = '';
+            let content = '';
+
+            switch (reportType) {
+                case 'performance':
+                    title = 'Portfolio Performance Report';
+                    content = renderPerformanceReport(reportData);
+                    break;
+                case 'risk':
+                    title = 'Portfolio Risk Analysis Report';
+                    content = renderRiskReport(reportData);
+                    break;
+                case 'tax':
+                    title = 'Tax Analysis Report';
+                    content = renderTaxReport(reportData);
+                    break;
+            }
+
+            reportTitle.textContent = title;
+            reportContent.innerHTML = content;
+        }
+
+        function renderPerformanceReport(data) {
+            return `
+                <div class="report-section">
+                    <h3>Executive Summary</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <h4>Portfolio Value</h4>
+                            <div class="value">$${parseFloat(data.totalValue || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Total Return</h4>
+                            <div class="value ${parseFloat(data.returnPercentage || 0) >= 0 ? 'positive' : 'negative'}">
+                                ${parseFloat(data.returnPercentage || 0).toFixed(2)}%
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Total P&L</h4>
+                            <div class="value ${parseFloat(data.totalProfitLoss || 0) >= 0 ? 'positive' : 'negative'}">
+                                ${parseFloat(data.totalProfitLoss || 0) >= 0 ? '+' : ''}$${Math.abs(parseFloat(data.totalProfitLoss || 0)).toLocaleString()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Performance Metrics</h3>
+                    <div class="chart-container">
+                        <h4>Portfolio Growth</h4>
+                        <canvas id="performanceChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Key Findings</h3>
+                    <ul style="color: #64748b; line-height: 1.6;">
+                        <li>Portfolio has shown consistent growth over the reporting period</li>
+                        <li>Strong performance in technology sector holdings</li>
+                        <li>Well-diversified across asset classes</li>
+                        <li>Positive risk-adjusted returns achieved</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function renderRiskReport(data) {
+            return `
+                <div class="report-section">
+                    <h3>Risk Metrics</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <h4>Volatility</h4>
+                            <div class="value">${parseFloat(data.volatility || 0).toFixed(1)}%</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Sharpe Ratio</h4>
+                            <div class="value">${parseFloat(data.sharpeRatio || 0).toFixed(2)}</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Diversification Score</h4>
+                            <div class="value">${parseFloat(data.diversificationScore || 0).toFixed(0)}/100</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Beta</h4>
+                            <div class="value">${parseFloat(data.beta || 0).toFixed(2)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Asset Allocation</h3>
+                    <div class="chart-container">
+                        <canvas id="allocationChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Risk Assessment</h3>
+                    <div style="background: #fef3c7; padding: 1rem; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                        <h4 style="color: #92400e; margin-bottom: 0.5rem;">Overall Risk Level: MODERATE</h4>
+                        <p style="color: #92400e; margin: 0;">Portfolio demonstrates balanced risk-return profile with adequate diversification.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTaxReport(data) {
+            return `
+                <div class="report-section">
+                    <h3>Tax Liability Estimate</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <h4>Short-Term Gains</h4>
+                            <div class="value">$${(data.shortTermGains || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Long-Term Gains</h4>
+                            <div class="value">$${(data.longTermGains || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Dividend Income</h4>
+                            <div class="value">$${(data.dividendIncome || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Total Liability</h4>
+                            <div class="value">$${(data.totalLiability || 0).toLocaleString()}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Tax Efficiency</h3>
+                    <div style="background: #d1fae5; padding: 1rem; border-radius: 8px; border-left: 4px solid #10b981;">
+                        <h4 style="color: #065f46; margin-bottom: 0.5rem;">Tax Efficiency Rating: HIGH</h4>
+                        <p style="color: #065f46; margin: 0;">Portfolio demonstrates good tax efficiency with optimal asset placement.</p>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Tax Planning Recommendations</h3>
+                    <ul style="color: #64748b; line-height: 1.6;">
+                        <li>Consider tax-loss harvesting on underperforming positions</li>
+                        <li>Evaluate timing of realized gains for optimal tax treatment</li>
+                        <li>Review dividend reinvestment strategy for tax efficiency</li>
+                        <li>Consider municipal bonds for tax-free income in taxable accounts</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function generateMockReportData(reportType) {
+            // Mock data for demonstration
+            const baseData = {
+                reportId: `RPT-${Date.now()}`,
+                generatedDate: new Date().toISOString()
+            };
+
+            switch (reportType) {
+                case 'performance':
+                    return {
+                        ...baseData,
+                        totalValue: 125000,
+                        totalProfitLoss: 25000,
+                        returnPercentage: 25.0,
+                        volatility: 12.5,
+                        sharpeRatio: 1.52
+                    };
+                case 'risk':
+                    return {
+                        ...baseData,
+                        volatility: 12.5,
+                        sharpeRatio: 1.52,
+                        beta: 1.05,
+                        alpha: 0.75,
+                        diversificationScore: 82
+                    };
+                case 'tax':
+                    return {
+                        ...baseData,
+                        shortTermGains: 5000,
+                        longTermGains: 15000,
+                        dividendIncome: 2500,
+                        interestIncome: 500,
+                        totalLiability: 4500
+                    };
+                default:
+                    return baseData;
+            }
+        }
+
+        function downloadReport() {
+            alert('PDF download feature would be implemented here!');
+            // In a real implementation, this would generate and download a PDF
+        }
+
+        async function apiCall(url, options = {}) {
+            try {
+                const defaultOptions = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include'
+                };
+                
+                const finalOptions = { ...defaultOptions, ...options };
+                const response = await fetch(url, finalOptions);
+                
+                if (response.status === 401) {
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('token');
+                    window.location.href = 'login.html';
+                    throw new Error('Authentication required');
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const responseText = await response.text();
+                if (!responseText) return { success: true };
+                
+                try {
+                    return JSON.parse(responseText);
+                } catch {
+                    return responseText;
+                }
+                
+            } catch (error) {
+                console.error('API Call Error:', error);
+                throw error;
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>

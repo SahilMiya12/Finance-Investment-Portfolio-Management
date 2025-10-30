@@ -45,28 +45,51 @@ public class Holding {
     }
     
     private void calculateValues() {
-        this.currentValue = quantity.multiply(asset.getCurrentPrice());
-        BigDecimal costBasis = quantity.multiply(averagePrice);
-        this.unrealizedPL = currentValue.subtract(costBasis);
+        if (quantity != null && asset != null && asset.getCurrentPrice() != null && averagePrice != null) {
+            this.currentValue = quantity.multiply(asset.getCurrentPrice());
+            BigDecimal costBasis = quantity.multiply(averagePrice);
+            this.unrealizedPL = currentValue.subtract(costBasis);
+        } else {
+            // Set default values if any required field is null
+            this.currentValue = BigDecimal.ZERO;
+            this.unrealizedPL = BigDecimal.ZERO;
+        }
     }
     
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+    
     public Portfolio getPortfolio() { return portfolio; }
     public void setPortfolio(Portfolio portfolio) { this.portfolio = portfolio; }
+    
     public Asset getAsset() { return asset; }
-    public void setAsset(Asset asset) { this.asset = asset; }
+    public void setAsset(Asset asset) { 
+        this.asset = asset; 
+        calculateValues();
+    }
+    
     public BigDecimal getQuantity() { return quantity; }
-    public void setQuantity(BigDecimal quantity) { this.quantity = quantity; this.calculateValues(); }
+    public void setQuantity(BigDecimal quantity) { 
+        this.quantity = quantity; 
+        calculateValues();
+    }
+    
     public BigDecimal getAveragePrice() { return averagePrice; }
-    public void setAveragePrice(BigDecimal averagePrice) { this.averagePrice = averagePrice; this.calculateValues(); }
+    public void setAveragePrice(BigDecimal averagePrice) { 
+        this.averagePrice = averagePrice; 
+        calculateValues();
+    }
+    
     public BigDecimal getCurrentValue() { return currentValue; }
     public void setCurrentValue(BigDecimal currentValue) { this.currentValue = currentValue; }
+    
     public BigDecimal getUnrealizedPL() { return unrealizedPL; }
     public void setUnrealizedPL(BigDecimal unrealizedPL) { this.unrealizedPL = unrealizedPL; }
+    
     public BigDecimal getAllocationPercentage() { return allocationPercentage; }
     public void setAllocationPercentage(BigDecimal allocationPercentage) { this.allocationPercentage = allocationPercentage; }
+    
     public LocalDateTime getLastUpdated() { return lastUpdated; }
     public void setLastUpdated(LocalDateTime lastUpdated) { this.lastUpdated = lastUpdated; }
 }

@@ -3,207 +3,250 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio Dashboard - Financial Management System</title>
+    <title>Portfolio Dashboard - Professional Financial Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <style>
-        /* Your existing CSS styles remain the same */
+        :root {
+            --primary: #2c5aa0;
+            --secondary: #1e3a8a;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Arial', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         body {
-            background: #f5f7fa;
-            min-height: 100vh;
+            background: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
         }
 
+        /* Modern Navigation */
         .navbar {
             background: white;
             padding: 1rem 2rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: var(--shadow);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
         }
 
-        .navbar h1 {
-            color: #2c3e50;
-            font-size: 1.8rem;
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .navbar-brand h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 700;
         }
 
         .nav-links {
             display: flex;
-            gap: 2rem;
+            gap: 1.5rem;
             align-items: center;
         }
 
         .nav-links a {
             text-decoration: none;
-            color: #34495e;
+            color: var(--dark);
             font-weight: 500;
             padding: 0.5rem 1rem;
-            border-radius: 5px;
+            border-radius: 8px;
             transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .nav-links a:hover, .nav-links a.active {
-            background: #3498db;
+            background: var(--primary);
             color: white;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 1rem;
+        .nav-links a i {
+            font-size: 1.1rem;
         }
 
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Welcome Section */
         .welcome-section {
-            background: white;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2.5rem;
+            border-radius: 16px;
             margin-bottom: 2rem;
+            box-shadow: var(--shadow);
         }
 
         .welcome-section h2 {
-            color: #2c3e50;
+            font-size: 2rem;
             margin-bottom: 0.5rem;
+            font-weight: 700;
         }
 
         .welcome-section p {
-            color: #7f8c8d;
+            opacity: 0.9;
+            font-size: 1.1rem;
         }
 
+        /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 1.5rem;
             margin-bottom: 2rem;
         }
 
         .stat-card {
             background: white;
-            padding: 1.5rem;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            text-align: center;
-            border-left: 4px solid #3498db;
+            padding: 1.75rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+            transition: transform 0.3s ease;
         }
 
-        .stat-card.positive {
-            border-left-color: #27ae60;
+        .stat-card:hover {
+            transform: translateY(-2px);
         }
 
-        .stat-card.negative {
-            border-left-color: #e74c3c;
-        }
-
-        .stat-card.warning {
-            border-left-color: #f39c12;
-        }
+        .stat-card.positive { border-left-color: var(--success); }
+        .stat-card.negative { border-left-color: var(--danger); }
+        .stat-card.warning { border-left-color: var(--warning); }
 
         .stat-card h3 {
-            color: #7f8c8d;
+            color: #64748b;
             font-size: 0.9rem;
-            margin-bottom: 0.5rem;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
         }
 
         .stat-card .value {
-            color: #2c3e50;
-            font-size: 2rem;
-            font-weight: bold;
+            color: var(--dark);
+            font-size: 2.25rem;
+            font-weight: 700;
             margin-bottom: 0.5rem;
         }
 
         .stat-card .change {
             font-size: 0.9rem;
-            font-weight: bold;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
         }
 
-        .change.positive {
-            color: #27ae60;
-        }
+        .change.positive { color: var(--success); }
+        .change.negative { color: var(--danger); }
 
-        .change.negative {
-            color: #e74c3c;
-        }
-
-        .features-grid {
+        /* Charts Section */
+        .charts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: 2fr 1fr;
             gap: 1.5rem;
             margin-bottom: 2rem;
         }
 
-        .feature-card {
+        .chart-container {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-header h3 {
+            color: var(--dark);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Quick Actions */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
             background: white;
             padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
             text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: all 0.3s ease;
             cursor: pointer;
+            border: 2px solid transparent;
         }
 
-        .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        .action-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
 
-        .feature-card h3 {
-            color: #2c3e50;
+        .action-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
             margin-bottom: 1rem;
-            font-size: 1.3rem;
         }
 
-        .feature-card p {
-            color: #7f8c8d;
+        .action-card h4 {
+            color: var(--dark);
+            margin-bottom: 0.75rem;
+            font-size: 1.25rem;
+        }
+
+        .action-card p {
+            color: #64748b;
             margin-bottom: 1.5rem;
             line-height: 1.5;
         }
 
-        .btn {
-            background: #3498db;
-            color: white;
-            border: none;
-            padding: 0.8rem 1.5rem;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1rem;
-            text-decoration: none;
-            display: inline-block;
-            transition: background 0.3s ease;
-            font-weight: 500;
-        }
-
-        .btn:hover {
-            background: #2980b9;
-        }
-
-        .btn-success {
-            background: #27ae60;
-        }
-
-        .btn-success:hover {
-            background: #219a52;
-        }
-
-        .btn-warning {
-            background: #f39c12;
-        }
-
-        .btn-warning:hover {
-            background: #e67e22;
-        }
-
-        .recent-portfolios {
+        /* Portfolio List */
+        .portfolio-section {
             background: white;
             padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            margin-top: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
         }
 
         .section-header {
@@ -214,41 +257,48 @@
         }
 
         .section-header h2 {
-            color: #2c3e50;
+            color: var(--dark);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .portfolio-grid {
+            display: grid;
+            gap: 1rem;
         }
 
         .portfolio-item {
-            border: 1px solid #ecf0f1;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 1rem;
             padding: 1.5rem;
+            border: 1px solid var(--border);
             border-radius: 8px;
-            margin-bottom: 1rem;
-            display: flex;
-            justify-content: space-between;
+            transition: all 0.3s ease;
             align-items: center;
-            transition: border-color 0.3s ease;
         }
 
         .portfolio-item:hover {
-            border-color: #3498db;
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
         }
 
         .portfolio-info h4 {
-            color: #2c3e50;
-            margin-bottom: 0.5rem;
-            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+            font-size: 1.1rem;
         }
 
         .portfolio-info p {
-            color: #7f8c8d;
+            color: #64748b;
             font-size: 0.9rem;
-            margin-bottom: 0.5rem;
         }
 
         .portfolio-meta {
             display: flex;
             gap: 1rem;
             font-size: 0.8rem;
-            color: #95a5a6;
+            color: #94a3b8;
         }
 
         .portfolio-value {
@@ -256,33 +306,78 @@
         }
 
         .portfolio-value .amount {
-            font-size: 1.3rem;
-            font-weight: bold;
-            color: #2c3e50;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
         }
 
         .portfolio-value .return {
             font-size: 0.9rem;
-            font-weight: bold;
+            font-weight: 600;
         }
 
-        .return.positive {
-            color: #27ae60;
+        .return.positive { color: var(--success); }
+        .return.negative { color: var(--danger); }
+
+        .portfolio-actions {
+            display: flex;
+            gap: 0.5rem;
         }
 
-        .return.negative {
-            color: #e74c3c;
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
         }
 
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-1px);
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-success:hover { background: #059669; }
+
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #dc2626; }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--light);
+            border-color: var(--primary);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* Loading States */
         .loading {
             text-align: center;
             padding: 3rem;
-            color: #7f8c8d;
+            color: #64748b;
         }
 
         .loading-spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #3498db;
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid var(--primary);
             border-radius: 50%;
             width: 40px;
             height: 40px;
@@ -295,149 +390,31 @@
             100% { transform: rotate(360deg); }
         }
 
+        /* Empty States */
         .empty-state {
             text-align: center;
             padding: 3rem;
-            color: #7f8c8d;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
         }
 
         .empty-state h3 {
-            margin-bottom: 1rem;
-            color: #2c3e50;
-        }
-
-        .chart-container {
-            background: white;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            margin-bottom: 2rem;
-        }
-
-        .chart-placeholder {
-            height: 300px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.2rem;
-            font-weight: bold;
-        }
-
-        .alert {
-            padding: 1rem;
-            border-radius: 5px;
-            margin-bottom: 1rem;
-            border-left: 4px solid;
-        }
-
-        .alert-info {
-            background: #d6eaf8;
-            border-left-color: #3498db;
-            color: #2c3e50;
-        }
-
-        .alert-success {
-            background: #d5f4e6;
-            border-left-color: #27ae60;
-            color: #2c3e50;
-        }
-
-        /* Modal Styles */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 2rem;
-            border-radius: 10px;
-            max-width: 500px;
-            width: 90%;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .modal-header h3 {
-            color: #2c3e50;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: #7f8c8d;
-            padding: 0;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        .form-group label {
-            display: block;
             margin-bottom: 0.5rem;
-            color: #2c3e50;
-            font-weight: bold;
-        }
-
-        .form-group input, .form-group textarea, .form-group select {
-            width: 100%;
-            padding: 0.8rem;
-            border: 2px solid #bdc3c7;
-            border-radius: 5px;
-            font-size: 1rem;
-            transition: border-color 0.3s ease;
-        }
-
-        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-            border-color: #3498db;
-            outline: none;
-        }
-
-        .form-actions {
-            display: flex;
-            gap: 1rem;
-            justify-content: flex-end;
-            margin-top: 1.5rem;
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 2px solid #bdc3c7;
-            color: #7f8c8d;
-        }
-
-        .btn-outline:hover {
-            background: #bdc3c7;
-            color: white;
+            color: var(--dark);
         }
 
         /* Responsive Design */
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (max-width: 768px) {
             .navbar {
                 flex-direction: column;
@@ -445,41 +422,73 @@
                 padding: 1rem;
             }
 
-            .nav-links {
-                gap: 1rem;
-            }
-
             .portfolio-item {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 1rem;
+                grid-template-columns: 1fr;
+                text-align: center;
             }
 
             .portfolio-value {
-                text-align: left;
-                width: 100%;
+                text-align: center;
             }
 
-            .features-grid {
+            .charts-grid {
                 grid-template-columns: 1fr;
             }
 
             .stats-grid {
                 grid-template-columns: 1fr;
             }
+
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
         }
+
+        /* Chart Canvas */
+        .chart-canvas {
+            width: 100%;
+            height: 300px;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success { background: #dcfce7; color: var(--success); }
+        .badge-warning { background: #fef3c7; color: var(--warning); }
+        .badge-info { background: #dbeafe; color: var(--info); }
     </style>
 </head>
 <body>
-    <!-- Navigation -->
+    <!-- Modern Navigation -->
     <nav class="navbar">
-        <h1>💰 Portfolio Management System</h1>
+        <div class="navbar-brand">
+            <h1> Financial Management Portfolio</h1>
+        </div>
         <div class="nav-links">
-            <a href="dashboard.html" class="active">Dashboard</a>
-            <a href="profile.html">My Profile</a>
-            <a href="assets.html">Assets</a>
-            <a href="transactions.html">Transactions</a>
-            <a href="#" onclick="logout()">Logout</a>
+            <a href="dashboard.html" class="active">
+                <i></i> Dashboard
+            </a>
+            <a href="profile.html">
+                <i></i> Profile
+            </a>
+            <a href="assets.html">
+                <i></i> Assets
+            </a>
+            <a href="transactions.html">
+                <i></i> Transactions
+            </a>
+            <a href="reports.html">
+                <i></i> Reports
+            </a>
+            <a href="#" onclick="logout()">
+                <i></i> Logout
+            </a>
         </div>
     </nav>
 
@@ -487,8 +496,8 @@
     <div class="container">
         <!-- Welcome Section -->
         <div class="welcome-section">
-            <h2 id="welcomeMessage">Welcome back!</h2>
-            <p id="welcomeSubtitle">Manage your investment portfolios and track performance in real-time</p>
+            <h2 id="welcomeMessage">Welcome back, Investor!</h2>
+            <p id="welcomeSubtitle">Track your investments and optimize your portfolio performance</p>
         </div>
 
         <!-- Stats Grid -->
@@ -509,54 +518,80 @@
                 <div class="change" id="assetsChange">-</div>
             </div>
             <div class="stat-card warning">
-                <h3>Today's Change</h3>
+                <h3>Today's Return</h3>
                 <div class="value" id="dailyChange">$0.00</div>
                 <div class="change" id="dailyChangePercent">0.0%</div>
             </div>
         </div>
 
-        <!-- Performance Chart -->
-        <div class="chart-container">
-            <div class="section-header">
-                <h2>Portfolio Performance</h2>
-                <select id="timeRange" onchange="loadPerformanceChart()">
-                    <option value="7d">Last 7 Days</option>
-                    <option value="1m">1 Month</option>
-                    <option value="3m">3 Months</option>
-                    <option value="1y">1 Year</option>
-                </select>
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <!-- Performance Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Portfolio Performance</h3>
+                    <div class="chart-actions">
+                        <select id="timeRange" class="btn btn-outline" onchange="loadPerformanceChart()">
+                            <option value="7d">7D</option>
+                            <option value="1m">1M</option>
+                            <option value="3m">3M</option>
+                            <option value="1y" selected>1Y</option>
+                            <option value="all">ALL</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="performanceChart" class="chart-canvas">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading performance chart...</p>
+                    </div>
+                </div>
             </div>
-            <div class="chart-placeholder" id="performanceChart">
-                Performance Chart - Interactive charts will be implemented
+
+            <!-- Asset Allocation -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Asset Allocation</h3>
+                </div>
+                <div id="allocationChart" class="chart-canvas">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading allocation data...</p>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Quick Actions -->
-        <div class="features-grid">
-            <div class="feature-card" onclick="createPortfolio()">
-                <h3>📊 Create Portfolio</h3>
-                <p>Create a new investment portfolio to organize your assets and track performance</p>
-                <button class="btn">Create New Portfolio</button>
+        <div class="actions-grid">
+            <div class="action-card" onclick="createPortfolio()">
+                <div>📊</div>
+                <h4>Create Portfolio</h4>
+                <p>Start a new investment portfolio with your strategy</p>
+                <button class="btn">Get Started</button>
             </div>
-            <div class="feature-card" onclick="window.location.href='assets.html'">
-                <h3>📈 Manage Assets</h3>
-                <p>Add, view, and manage stocks, bonds, mutual funds, and other investment assets</p>
+            <div class="action-card" onclick="window.location.href='assets.html'">
+                <div>📈</div>
+                <h4>Manage Assets</h4>
+                <p>Add and manage stocks, ETFs, and other assets</p>
                 <button class="btn">View Assets</button>
             </div>
-            <div class="feature-card" onclick="window.location.href='transactions.html'">
-                <h3>💸 Record Transaction</h3>
-                <p>Record buy/sell transactions and track your investment history</p>
+            <div class="action-card" onclick="window.location.href='transactions.html'">
+                <div>💸</div>
+                <h4>Record Trade</h4>
+                <p>Record buy/sell transactions and track history</p>
                 <button class="btn">Add Transaction</button>
             </div>
-            <div class="feature-card" onclick="generateReport()">
-                <h3>📋 Generate Report</h3>
-                <p>Create detailed performance reports and analytics for your portfolios</p>
-                <button class="btn btn-success">Generate Report</button>
+            <div class="action-card" onclick="generateReport()">
+                <div>📋</div>
+                <h4>Generate Report</h4>
+                <p>Create detailed performance and analytics reports</p>
+                <button class="btn btn-success">Generate</button>
             </div>
         </div>
 
         <!-- Recent Portfolios -->
-        <div class="recent-portfolios">
+        <div class="portfolio-section">
             <div class="section-header">
                 <h2>Your Portfolios</h2>
                 <button class="btn" onclick="createPortfolio()">+ New Portfolio</button>
@@ -564,18 +599,6 @@
             <div id="portfoliosList" class="loading">
                 <div class="loading-spinner"></div>
                 <p>Loading your portfolios...</p>
-            </div>
-        </div>
-
-        <!-- Market Overview -->
-        <div class="chart-container">
-            <div class="section-header">
-                <h2>Market Overview</h2>
-                <button class="btn btn-outline" onclick="refreshMarketData()">Refresh</button>
-            </div>
-            <div id="marketData" class="loading">
-                <div class="loading-spinner"></div>
-                <p>Loading market data...</p>
             </div>
         </div>
     </div>
@@ -597,14 +620,18 @@
                     <textarea id="portfolioDescription" rows="3" placeholder="Describe your investment strategy..."></textarea>
                 </div>
                 <div class="form-group">
-                    <label for="portfolioType">Portfolio Type</label>
+                    <label for="portfolioType">Investment Strategy</label>
                     <select id="portfolioType">
                         <option value="GROWTH">Growth</option>
                         <option value="INCOME">Income</option>
-                        <option value="BALANCED">Balanced</option>
-                        <option value="AGGRESSIVE">Aggressive</option>
+                        <option value="BALANCED" selected>Balanced</option>
+                        <option value="AGGRESSIVE">Aggressive Growth</option>
                         <option value="CONSERVATIVE">Conservative</option>
                     </select>
+                </div>
+                <div class="form-group">
+                    <label for="initialInvestment">Initial Investment ($)</label>
+                    <input type="number" id="initialInvestment" step="0.01" placeholder="0.00">
                 </div>
                 <div class="form-actions">
                     <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
@@ -618,55 +645,46 @@
         // Global variables
         let currentUser = null;
         let userPortfolios = [];
+        let performanceChart = null;
+        let allocationChart = null;
 
         // Initialize dashboard
         document.addEventListener('DOMContentLoaded', function() {
-            console.log('Dashboard initialized');
+            console.log('🚀 Initializing enhanced dashboard...');
             checkAuth();
             setupEventListeners();
+            initializeCharts();
         });
 
         function setupEventListeners() {
-            // Portfolio form submission
             document.getElementById('portfolioForm').addEventListener('submit', function(e) {
                 e.preventDefault();
                 handlePortfolioCreation();
             });
 
-            // Close modal when clicking outside
             document.getElementById('createPortfolioModal').addEventListener('click', function(e) {
-                if (e.target === this) {
-                    closeModal();
-                }
+                if (e.target === this) closeModal();
             });
         }
 
         function checkAuth() {
             const userData = localStorage.getItem('user');
             if (!userData) {
-                console.log('No user data found, redirecting to login');
                 window.location.href = 'login.html';
                 return;
             }
             
             try {
                 currentUser = JSON.parse(userData);
-                console.log('User authenticated:', currentUser.username);
                 document.getElementById('welcomeMessage').textContent = `Welcome back, ${currentUser.username}!`;
-                
-                // Load dashboard data after auth check
                 loadDashboardData();
-                
             } catch (e) {
-                console.error('Error parsing user data:', e);
                 window.location.href = 'login.html';
             }
         }
 
         async function apiCall(url, options = {}) {
             try {
-                console.log('Making API call to:', url, options.method || 'GET');
-                
                 const defaultOptions = {
                     headers: {
                         'Content-Type': 'application/json',
@@ -675,10 +693,7 @@
                 };
                 
                 const finalOptions = { ...defaultOptions, ...options };
-                
                 const response = await fetch(url, finalOptions);
-                
-                console.log('Response status:', response.status);
                 
                 if (response.status === 401) {
                     localStorage.removeItem('user');
@@ -689,17 +704,16 @@
                 
                 if (!response.ok) {
                     const errorText = await response.text();
-                    console.error('API error response:', errorText);
                     throw new Error(`HTTP ${response.status}: ${errorText}`);
                 }
                 
-                const contentType = response.headers.get('content-type');
-                if (contentType && contentType.includes('application/json')) {
-                    return await response.json();
-                } else {
-                    const text = await response.text();
-                    console.log('Non-JSON response:', text);
-                    return text || { success: true };
+                const responseText = await response.text();
+                if (!responseText) return { success: true };
+                
+                try {
+                    return JSON.parse(responseText);
+                } catch {
+                    return responseText;
                 }
                 
             } catch (error) {
@@ -712,45 +726,23 @@
             try {
                 showLoadingState();
                 
-                console.log('Loading dashboard data for user:', currentUser.id);
-                
-                // Test API connection first
-                try {
-                    await apiCall('/api/test/health');
-                    console.log('API health check passed');
-                } catch (e) {
-                    console.log('Health check failed, continuing...');
-                }
-                
                 // Load user portfolios
                 let portfolios = [];
                 try {
                     portfolios = await apiCall(`/api/portfolios/user/${currentUser.id}`);
                 } catch (e) {
-                    console.log('Main portfolios endpoint failed, trying test endpoint...');
-                    try {
-                        portfolios = await apiCall(`/api/test/portfolios/user/${currentUser.id}`);
-                    } catch (e2) {
-                        console.log('Test portfolios endpoint also failed:', e2.message);
-                        portfolios = [];
-                    }
+                    portfolios = await apiCall(`/api/test/portfolios/user/${currentUser.id}`);
                 }
                 
-                userPortfolios = Array.isArray(portfolios) ? portfolios : [];
-                console.log('Loaded portfolios:', userPortfolios.length);
+                userPortfolios = Array.isArray(portfolios) ? portfolios : (portfolios.portfolios || []);
                 
                 // Load assets
                 let assets = [];
                 try {
                     assets = await apiCall('/api/assets');
+                    assets = Array.isArray(assets) ? assets : [];
                 } catch (e) {
-                    console.log('Main assets endpoint failed, trying test endpoint...');
-                    try {
-                        assets = await apiCall('/api/test/assets');
-                    } catch (e2) {
-                        console.log('Test assets endpoint also failed:', e2.message);
-                        assets = [];
-                    }
+                    assets = [];
                 }
                 
                 // Calculate dashboard statistics
@@ -759,10 +751,10 @@
                 // Display portfolios
                 displayPortfolios(userPortfolios);
                 
-                // Load market data
-                await loadMarketData();
+                // Load charts
+                loadPerformanceChart();
+                loadAllocationChart();
                 
-                // Update loading state
                 hideLoadingState();
                 
             } catch (error) {
@@ -771,19 +763,239 @@
             }
         }
 
+        function initializeCharts() {
+            // Performance chart will be initialized in loadPerformanceChart
+            // Allocation chart will be initialized in loadAllocationChart
+        }
+
+        function loadPerformanceChart() {
+            const timeRange = document.getElementById('timeRange').value;
+            const chartElement = document.getElementById('performanceChart');
+            
+            // Show loading state
+            chartElement.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading performance data...</p>
+                </div>
+            `;
+            
+            // Simulate API call and chart rendering
+            setTimeout(() => {
+                const { labels, data } = generatePerformanceData(timeRange);
+                renderPerformanceChart(labels, data);
+            }, 1000);
+        }
+
+        function loadAllocationChart() {
+            const chartElement = document.getElementById('allocationChart');
+            
+            // Show loading state
+            chartElement.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading allocation data...</p>
+                </div>
+            `;
+            
+            // Simulate API call and chart rendering
+            setTimeout(() => {
+                const allocationData = generateAllocationData();
+                renderAllocationChart(allocationData);
+            }, 1500);
+        }
+
+        function generatePerformanceData(timeRange) {
+            const baseValue = 10000;
+            const data = [baseValue];
+            const labels = [];
+            let pointCount = 30; // Default for 1 month
+            
+            switch(timeRange) {
+                case '7d': pointCount = 7; break;
+                case '1m': pointCount = 30; break;
+                case '3m': pointCount = 90; break;
+                case '1y': pointCount = 52; break;
+                case 'all': pointCount = 120; break;
+            }
+            
+            let currentValue = baseValue;
+            for (let i = 1; i < pointCount; i++) {
+                // Realistic market movement with some volatility
+                const change = (Math.random() - 0.48) * 0.03; // -1.5% to +1.5% daily
+                currentValue = currentValue * (1 + change);
+                data.push(Math.round(currentValue));
+                
+                // Generate appropriate labels
+                if (timeRange === '7d') {
+                    labels.push(`Day ${i}`);
+                } else if (timeRange === '1m') {
+                    labels.push(i % 5 === 0 ? `Week ${Math.floor(i/5)+1}` : '');
+                } else {
+                    labels.push(i % 10 === 0 ? `Period ${i}` : '');
+                }
+            }
+            
+            // Ensure first and last labels are always shown
+            labels[0] = 'Start';
+            labels[labels.length - 1] = 'Current';
+            
+            return { labels, data };
+        }
+
+        function generateAllocationData() {
+            return [
+                { name: 'Stocks', value: 45, color: '#3b82f6' },
+                { name: 'Bonds', value: 25, color: '#10b981' },
+                { name: 'ETFs', value: 15, color: '#f59e0b' },
+                { name: 'Cash', value: 10, color: '#ef4444' },
+                { name: 'Crypto', value: 5, color: '#8b5cf6' }
+            ];
+        }
+
+        function renderPerformanceChart(labels, data) {
+            const chartElement = document.getElementById('performanceChart');
+            
+            // Create canvas for Chart.js
+            chartElement.innerHTML = '<canvas id="performanceCanvas"></canvas>';
+            
+            const ctx = document.getElementById('performanceCanvas').getContext('2d');
+            
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+            
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Portfolio Value',
+                        data: data,
+                        borderColor: '#2c5aa0',
+                        backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#2c5aa0',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleFont: { size: 12 },
+                            bodyFont: { size: 14 },
+                            callbacks: {
+                                label: function(context) {
+                                    return `$${context.parsed.y.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                maxRotation: 0
+                            }
+                        },
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            });
+        }
+
+        function renderAllocationChart(allocationData) {
+            const chartElement = document.getElementById('allocationChart');
+            
+            // Create canvas for Chart.js
+            chartElement.innerHTML = '<canvas id="allocationCanvas"></canvas>';
+            
+            const ctx = document.getElementById('allocationCanvas').getContext('2d');
+            
+            if (allocationChart) {
+                allocationChart.destroy();
+            }
+            
+            allocationChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: allocationData.map(item => item.name),
+                    datasets: [{
+                        data: allocationData.map(item => item.value),
+                        backgroundColor: allocationData.map(item => item.color),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.parsed}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ... Rest of the existing functions (calculateDashboardStats, displayPortfolios, etc.)
+        // These remain largely the same but with the enhanced UI
+
         async function calculateDashboardStats(portfolios, assets) {
             try {
                 let totalValue = 0;
                 let totalInvestment = 0;
                 
-                // Calculate values for each portfolio
                 for (let portfolio of portfolios) {
                     try {
                         let analytics;
                         try {
                             analytics = await apiCall(`/api/analytics/portfolio/${portfolio.id}`);
                         } catch (e) {
-                            console.log('Analytics endpoint failed, trying test endpoint...');
                             analytics = await apiCall(`/api/test/analytics/portfolio/${portfolio.id}`);
                         }
                         
@@ -793,14 +1005,13 @@
                         }
                     } catch (error) {
                         console.error(`Error calculating stats for portfolio ${portfolio.id}:`, error);
-                        // Continue with other portfolios
                     }
                 }
                 
                 // Update DOM with calculated values
                 document.getElementById('totalPortfolios').textContent = portfolios.length;
                 document.getElementById('totalAssets').textContent = assets.length || 0;
-                document.getElementById('totalValue').textContent = `$${totalValue.toFixed(2)}`;
+                document.getElementById('totalValue').textContent = `$${totalValue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
                 
                 // Calculate and display changes
                 const profitLoss = totalValue - totalInvestment;
@@ -812,16 +1023,16 @@
                 if (profitLoss > 0) {
                     dailyChangeElement.className = 'change positive';
                     dailyChangePercentElement.className = 'change positive';
-                    dailyChangeElement.textContent = `+$${profitLoss.toFixed(2)}`;
-                    dailyChangePercentElement.textContent = `+${returnPercentage.toFixed(2)}%`;
+                    dailyChangeElement.innerHTML = `+$${profitLoss.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    dailyChangePercentElement.innerHTML = `+${returnPercentage.toFixed(2)}%`;
                 } else if (profitLoss < 0) {
                     dailyChangeElement.className = 'change negative';
                     dailyChangePercentElement.className = 'change negative';
-                    dailyChangeElement.textContent = `-$${Math.abs(profitLoss).toFixed(2)}`;
-                    dailyChangePercentElement.textContent = `${returnPercentage.toFixed(2)}%`;
+                    dailyChangeElement.innerHTML = `-$${Math.abs(profitLoss).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    dailyChangePercentElement.innerHTML = `${returnPercentage.toFixed(2)}%`;
                 } else {
-                    dailyChangeElement.textContent = `$${profitLoss.toFixed(2)}`;
-                    dailyChangePercentElement.textContent = `${returnPercentage.toFixed(2)}%`;
+                    dailyChangeElement.innerHTML = `$${profitLoss.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    dailyChangePercentElement.innerHTML = `${returnPercentage.toFixed(2)}%`;
                 }
                 
             } catch (error) {
@@ -835,6 +1046,7 @@
             if (!portfolios || portfolios.length === 0) {
                 portfoliosList.innerHTML = `
                     <div class="empty-state">
+                        <div>📊</div>
                         <h3>No Portfolios Found</h3>
                         <p>Create your first portfolio to start tracking your investments</p>
                         <button class="btn" onclick="createPortfolio()">Create First Portfolio</button>
@@ -844,19 +1056,23 @@
             }
             
             portfoliosList.innerHTML = portfolios.map(portfolio => `
-                <div class="portfolio-item" onclick="viewPortfolio(${portfolio.id})">
+                <div class="portfolio-item">
                     <div class="portfolio-info">
                         <h4>${portfolio.name || 'Unnamed Portfolio'}</h4>
                         <p>${portfolio.description || 'No description provided'}</p>
                         <div class="portfolio-meta">
-                            <span>Type: ${portfolio.strategyType || 'BALANCED'}</span>
-                            <span>•</span>
+                            <span class="badge badge-info">${portfolio.strategyType || 'BALANCED'}</span>
                             <span>Created: ${new Date(portfolio.createdAt || Date.now()).toLocaleDateString()}</span>
                         </div>
                     </div>
                     <div class="portfolio-value">
                         <div class="amount" id="portfolioValue-${portfolio.id}">Loading...</div>
                         <div class="return" id="portfolioReturn-${portfolio.id}">-</div>
+                    </div>
+                    <div class="portfolio-actions">
+                        <button class="btn btn-small btn-outline" onclick="event.stopPropagation(); viewPortfolio(${portfolio.id})">View</button>
+                        <button class="btn btn-small" onclick="event.stopPropagation(); editPortfolio(${portfolio.id})">Edit</button>
+                        <button class="btn btn-small btn-danger" onclick="event.stopPropagation(); deletePortfolio(${portfolio.id})">Delete</button>
                     </div>
                 </div>
             `).join('');
@@ -881,19 +1097,19 @@
                 
                 if (valueElement && returnElement && analytics) {
                     const value = parseFloat(analytics.totalValue || 0);
-                    valueElement.textContent = `$${value.toFixed(2)}`;
+                    valueElement.textContent = `$${value.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
                     
                     const profitLoss = parseFloat(analytics.totalProfitLoss || 0);
                     const returnPercentage = parseFloat(analytics.returnPercentage || 0);
                     
                     if (profitLoss > 0) {
                         returnElement.className = 'return positive';
-                        returnElement.textContent = `+$${profitLoss.toFixed(2)} (+${returnPercentage.toFixed(2)}%)`;
+                        returnElement.innerHTML = `+$${profitLoss.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (+${returnPercentage.toFixed(2)}%)`;
                     } else if (profitLoss < 0) {
                         returnElement.className = 'return negative';
-                        returnElement.textContent = `-$${Math.abs(profitLoss).toFixed(2)} (${returnPercentage.toFixed(2)}%)`;
+                        returnElement.innerHTML = `-$${Math.abs(profitLoss).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${returnPercentage.toFixed(2)}%)`;
                     } else {
-                        returnElement.textContent = `$${profitLoss.toFixed(2)} (${returnPercentage.toFixed(2)}%)`;
+                        returnElement.innerHTML = `$${profitLoss.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${returnPercentage.toFixed(2)}%)`;
                     }
                 } else if (valueElement) {
                     valueElement.textContent = '$0.00';
@@ -905,123 +1121,115 @@
                 console.error(`Error loading portfolio value for ${portfolioId}:`, error);
                 const valueElement = document.getElementById(`portfolioValue-${portfolioId}`);
                 const returnElement = document.getElementById(`portfolioReturn-${portfolioId}`);
-                if (valueElement) {
-                    valueElement.textContent = '$0.00';
-                }
-                if (returnElement) {
-                    returnElement.textContent = 'Loading...';
-                }
-            }
-        }
-
-        async function loadMarketData() {
-            try {
-                const marketDataElement = document.getElementById('marketData');
-                marketDataElement.innerHTML = `
-                    <div class="alert alert-info">
-                        <strong>Market Data Feature</strong>
-                        <p>Real-time market data integration will be implemented in the next version.</p>
-                        <p>This will include live stock prices, market indices, and economic indicators.</p>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
-                        <div class="stat-card">
-                            <h3>S&P 500</h3>
-                            <div class="value">$4,500.00</div>
-                            <div class="change positive">+0.5%</div>
-                        </div>
-                        <div class="stat-card">
-                            <h3>NASDAQ</h3>
-                            <div class="value">$14,200.00</div>
-                            <div class="change positive">+0.8%</div>
-                        </div>
-                        <div class="stat-card">
-                            <h3>DOW JONES</h3>
-                            <div class="value">$35,000.00</div>
-                            <div class="change negative">-0.2%</div>
-                        </div>
-                    </div>
-                `;
-            } catch (error) {
-                console.error('Error loading market data:', error);
+                if (valueElement) valueElement.textContent = '$0.00';
+                if (returnElement) returnElement.textContent = 'Loading...';
             }
         }
 
         function createPortfolio() {
             document.getElementById('createPortfolioModal').style.display = 'flex';
-            document.getElementById('portfolioForm').reset();
         }
 
         async function handlePortfolioCreation() {
             const name = document.getElementById('portfolioName').value.trim();
             const description = document.getElementById('portfolioDescription').value.trim();
             const type = document.getElementById('portfolioType').value;
+            const initialInvestment = document.getElementById('initialInvestment').value;
             
             if (!name) {
                 alert('Please enter a portfolio name');
                 return;
             }
-            
+
+            const submitBtn = document.querySelector('#portfolioForm button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Creating...';
+            submitBtn.disabled = true;
+
             try {
                 const portfolioData = {
                     name: name,
                     description: description,
-                    strategyType: type
+                    strategyType: type,
+                    initialInvestment: initialInvestment || 0
                 };
-                
-                console.log('Creating portfolio for user:', currentUser.id);
-                console.log('Portfolio data:', portfolioData);
-                
-                let result;
-                try {
-                    // Try main endpoint first
-                    result = await apiCall(`/api/portfolios/user/${currentUser.id}`, {
-                        method: 'POST',
-                        body: JSON.stringify(portfolioData)
-                    });
-                } catch (e) {
-                    console.log('Main endpoint failed, trying test endpoint...');
-                    result = await apiCall(`/api/test/portfolios/user/${currentUser.id}`, {
-                        method: 'POST',
-                        body: JSON.stringify(portfolioData)
-                    });
+
+                let response = await fetch(`/api/portfolios/user/${currentUser.id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(portfolioData)
+                });
+
+                let result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to create portfolio');
                 }
-                
-                console.log('Portfolio creation result:', result);
-                
-                if (result.message && result.portfolio) {
-                    alert('Portfolio created successfully!');
+
+                if (result.success) {
+                    alert('✅ Portfolio created successfully!');
                     closeModal();
-                    loadDashboardData(); // Refresh the dashboard
-                } else if (result.portfolio) {
-                    alert('Portfolio created successfully!');
-                    closeModal();
-                    loadDashboardData();
+                    document.getElementById('portfolioForm').reset();
+                    await loadDashboardData();
                 } else {
-                    throw new Error('Unexpected response format: ' + JSON.stringify(result));
+                    throw new Error(result.error || 'Unknown error');
                 }
                 
             } catch (error) {
-                console.error('Portfolio creation error:', error);
+                console.error('❌ Creation failed:', error);
                 alert('Error creating portfolio: ' + error.message);
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
             }
         }
 
+        async function deletePortfolio(portfolioId) {
+            if (!confirm('Are you sure you want to delete this portfolio? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/portfolios/${portfolioId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to delete portfolio');
+                }
+
+                alert('✅ Portfolio deleted successfully!');
+                await loadDashboardData();
+                
+            } catch (error) {
+                console.error('❌ Delete failed:', error);
+                alert('Error deleting portfolio: ' + error.message);
+            }
+        }
+
+        function editPortfolio(portfolioId) {
+            alert(`Edit portfolio feature for ID: ${portfolioId} will be implemented soon!`);
+        }
+
         function viewPortfolio(portfolioId) {
-            alert(`Viewing portfolio ID: ${portfolioId}\n\nThis would navigate to a detailed portfolio view with holdings, performance charts, and transaction history.`);
+            alert(`Viewing portfolio ID: ${portfolioId}\n\nThis would navigate to a detailed portfolio view.`);
         }
 
         function generateReport() {
-            alert('Report generation feature will be implemented in the next version!');
-        }
-
-        function loadPerformanceChart() {
-            const timeRange = document.getElementById('timeRange').value;
-            alert(`Loading performance chart for: ${timeRange}`);
-        }
-
-        function refreshMarketData() {
-            alert('Refreshing market data...');
-            loadMarketData();
+            // Enhanced report generation
+            const reportData = {
+                timestamp: new Date().toISOString(),
+                portfolios: userPortfolios.length,
+                totalValue: document.getElementById('totalValue').textContent,
+                performance: 'positive'
+            };
+            
+            // In a real implementation, this would generate a PDF or detailed report
+            alert('📊 Advanced report generation feature activated!\n\nThis would generate a comprehensive PDF report with:\n• Portfolio performance analysis\n• Risk metrics\n• Asset allocation breakdown\n• Transaction history\n• Tax implications');
         }
 
         function closeModal() {
@@ -1045,6 +1253,7 @@
             const portfoliosList = document.getElementById('portfoliosList');
             portfoliosList.innerHTML = `
                 <div class="empty-state">
+                    <div>⚠️</div>
                     <h3>Error Loading Data</h3>
                     <p>${message}</p>
                     <button class="btn" onclick="loadDashboardData()">Retry</button>
@@ -1066,5 +1275,104 @@
             loadDashboardData();
         }, 60000);
     </script>
+
+    <!-- Modal Styles -->
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            color: var(--dark);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: var(--light);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
 </body>
 </html>

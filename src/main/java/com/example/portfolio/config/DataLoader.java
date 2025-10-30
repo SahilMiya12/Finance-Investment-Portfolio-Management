@@ -1,4 +1,3 @@
-// src/main/java/com/example/portfolio/config/DataLoader.java
 package com.example.portfolio.config;
 
 import com.example.portfolio.model.*;
@@ -164,7 +163,7 @@ public class DataLoader implements CommandLineRunner {
                 
                 System.out.println("Sample portfolios and transactions created");
                 
-                // Create sample holdings
+                // Create sample holdings (optional - comment out if you want to skip)
                 createHoldings(retirementPortfolio);
                 createHoldings(growthPortfolio);
             }
@@ -199,8 +198,15 @@ public class DataLoader implements CommandLineRunner {
             holding1.setAsset(aapl);
             holding1.setQuantity(new BigDecimal("10"));
             holding1.setAveragePrice(new BigDecimal("150.00"));
-            holding1.setCurrentValue(new BigDecimal("1826.30")); // 10 * 182.63
-            holding1.setUnrealizedPL(new BigDecimal("326.30")); // 1826.30 - (10 * 150.00)
+            
+            // Calculate values safely
+            BigDecimal currentPrice = aapl.getCurrentPrice() != null ? aapl.getCurrentPrice() : BigDecimal.ZERO;
+            BigDecimal currentValue = holding1.getQuantity().multiply(currentPrice);
+            BigDecimal costBasis = holding1.getQuantity().multiply(holding1.getAveragePrice());
+            BigDecimal unrealizedPL = currentValue.subtract(costBasis);
+            
+            holding1.setCurrentValue(currentValue);
+            holding1.setUnrealizedPL(unrealizedPL);
             holding1.setAllocationPercentage(new BigDecimal("35.50"));
             holdingRepository.save(holding1);
             
@@ -209,8 +215,15 @@ public class DataLoader implements CommandLineRunner {
             holding2.setAsset(googl);
             holding2.setQuantity(new BigDecimal("5"));
             holding2.setAveragePrice(new BigDecimal("120.00"));
-            holding2.setCurrentValue(new BigDecimal("691.05")); // 5 * 138.21
-            holding2.setUnrealizedPL(new BigDecimal("91.05")); // 691.05 - (5 * 120.00)
+            
+            // Calculate values safely
+            BigDecimal googlPrice = googl.getCurrentPrice() != null ? googl.getCurrentPrice() : BigDecimal.ZERO;
+            BigDecimal googlValue = holding2.getQuantity().multiply(googlPrice);
+            BigDecimal googlCost = holding2.getQuantity().multiply(holding2.getAveragePrice());
+            BigDecimal googlPL = googlValue.subtract(googlCost);
+            
+            holding2.setCurrentValue(googlValue);
+            holding2.setUnrealizedPL(googlPL);
             holding2.setAllocationPercentage(new BigDecimal("13.45"));
             holdingRepository.save(holding2);
         }
@@ -221,8 +234,15 @@ public class DataLoader implements CommandLineRunner {
             holding1.setAsset(msft);
             holding1.setQuantity(new BigDecimal("15"));
             holding1.setAveragePrice(new BigDecimal("300.00"));
-            holding1.setCurrentValue(new BigDecimal("5682.75")); // 15 * 378.85
-            holding1.setUnrealizedPL(new BigDecimal("1182.75")); // 5682.75 - (15 * 300.00)
+            
+            // Calculate values safely
+            BigDecimal msftPrice = msft.getCurrentPrice() != null ? msft.getCurrentPrice() : BigDecimal.ZERO;
+            BigDecimal msftValue = holding1.getQuantity().multiply(msftPrice);
+            BigDecimal msftCost = holding1.getQuantity().multiply(holding1.getAveragePrice());
+            BigDecimal msftPL = msftValue.subtract(msftCost);
+            
+            holding1.setCurrentValue(msftValue);
+            holding1.setUnrealizedPL(msftPL);
             holding1.setAllocationPercentage(new BigDecimal("48.75"));
             holdingRepository.save(holding1);
             
@@ -231,8 +251,15 @@ public class DataLoader implements CommandLineRunner {
             holding2.setAsset(aapl);
             holding2.setQuantity(new BigDecimal("8"));
             holding2.setAveragePrice(new BigDecimal("170.00"));
-            holding2.setCurrentValue(new BigDecimal("1461.04")); // 8 * 182.63
-            holding2.setUnrealizedPL(new BigDecimal("101.04")); // 1461.04 - (8 * 170.00)
+            
+            // Calculate values safely
+            BigDecimal aaplPrice = aapl.getCurrentPrice() != null ? aapl.getCurrentPrice() : BigDecimal.ZERO;
+            BigDecimal aaplValue = holding2.getQuantity().multiply(aaplPrice);
+            BigDecimal aaplCost = holding2.getQuantity().multiply(holding2.getAveragePrice());
+            BigDecimal aaplPL = aaplValue.subtract(aaplCost);
+            
+            holding2.setCurrentValue(aaplValue);
+            holding2.setUnrealizedPL(aaplPL);
             holding2.setAllocationPercentage(new BigDecimal("12.55"));
             holdingRepository.save(holding2);
         }
