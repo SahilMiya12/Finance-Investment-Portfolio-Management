@@ -64,4 +64,4 @@ public class AuthController {
         response.put("error", message);
         return response;
     }
-}
+};
